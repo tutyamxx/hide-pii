@@ -1,6 +1,6 @@
 {
   "name": "hide-pii",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "🎭 A zero-dependency, recursive PII (Personally Identifiable Information) masker for modern JavaScript. Keep sensitive data out of your logs and don't leak information!",
   "main": "index.js",
   "module": "index.js",
@@ -12,6 +12,23 @@
   },
   "scripts": {
     "test": "jest --verbose"
+  },
+  "jest": {
+    "collectCoverage": true,
+    "collectCoverageFrom": [
+      "index.js"
+    ],
+    "coverageReporters": [
+      "text"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 100,
+        "functions": 100,
+        "lines": 100,
+        "statements": 100
+      }
+    }
   },
   "repository": {
     "type": "git",
@@ -42,6 +59,7 @@
   },
   "homepage": "https://github.com/tutyamxx/hide-pii#readme",
   "devDependencies": {
-    "jest": "^30.2.0"
+    "jest": "^30.2.0",
+    "rewire": "^9.0.1"
   }
 }
