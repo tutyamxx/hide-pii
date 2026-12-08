@@ -787,10 +787,27 @@ describe('hidePii', () => {
 
     // --| Section: Internal Default Parameter Coverage
     test('Should handle missing input in maskString', () => {
-        const rewire = require('rewire');
-        const module = rewire('../index.js');
-        const maskString = module.__get__('maskString');
+        const fs = require('node:fs');
+        const { createInstrumenter } = require('istanbul-lib-instrument');
+        const filename = require.resolve('../index.js');
+        const source = fs.readFileSync(filename, 'utf8');
+        const instrumenter = createInstrumenter();
 
-        expect(maskString()).toBe('');
+        // --| Instrument the unchanged source before exposing the private function.
+        const instrumented = instrumenter.instrumentSync(source, filename);
+        const internalModule = { exports: {} };
+        const existingCoverage = global.__coverage__?.[filename];
+
+        // --| Prevent replacing existing counters with incompatible instrumentation.
+        if (existingCoverage) {
+            expect(instrumented).toContain(existingCoverage.hash);
+        }
+
+        new Function('module', 'exports', `${instrumented}\nmodule.exports.maskString = maskString;`)(
+            internalModule,
+            internalModule.exports
+        );
+
+        expect(internalModule.exports.maskString()).toBe('');
     });
 });
